@@ -57,6 +57,7 @@ export default function Cart() {
 
   function handleCheckoutSubmit(event) {
     event.preventDefault();
+    if (!event.currentTarget.reportValidity()) return;
     navigate("/checkout");
   }
 
@@ -85,7 +86,11 @@ export default function Cart() {
             )}
           </header>
 
-          <form className="cart-layout" onSubmit={handleCheckoutSubmit}>
+          <form
+            className="cart-layout"
+            noValidate
+            onSubmit={handleCheckoutSubmit}
+          >
             <section className="cart-details" aria-label="Delivery information">
               <section className="cart-panel">
                 <div className="cart-panel_heading">
