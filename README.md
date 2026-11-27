@@ -6,7 +6,15 @@ Portfolio project. Prices, ratings, and review counts are demo data.
 
 ![Volt homepage](./docs/screenshot-home.png)
 
-**Live demo:** add your link after you deploy.
+**Live demo:** https://yangggg-coding.github.io/Tech-Storee/
+
+## Deploying to GitHub Pages
+
+The GitHub Actions workflow deploys this Vite app to
+`https://yangggg-coding.github.io/Tech-Storee/` whenever changes are pushed to
+`main`. In the repository settings, open **Pages** and set the build and
+deployment source to **GitHub Actions**. The first deployment can take a few
+minutes; check the **Actions** tab if it fails.
 
 ## Features
 

@@ -44,7 +44,11 @@ export default function Footer() {
         <section className="site-footer_brand">
           <Link className="site-footer_logo" to="/" aria-label="Volit home">
             <span>
-              <img src="/images/hero/logo.jpg" width={50} alt="Volit" />
+              <img
+                src={`${import.meta.env.BASE_URL}images/hero/logo.jpg`}
+                width={50}
+                alt="Volit"
+              />
             </span>
             <span>volt</span>
           </Link>
