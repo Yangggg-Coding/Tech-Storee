@@ -7,7 +7,7 @@ import {
   ShoppingBag,
   Trash2,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Layout from "../components/layout/Layout";
 import Footer from "../components/layout/Footer";
 import BenefitsBar from "../components/home/BenefitsBar";
@@ -29,6 +29,7 @@ const paymentOptions = [
 ];
 
 export default function Cart() {
+  const navigate = useNavigate();
   const { products, loading, error } = useProducts();
   const [cart, setCart] = useCart();
   const [deliveryOption, setDeliveryOption] = useState("standard");
@@ -52,6 +53,11 @@ export default function Cart() {
 
   function changeQuantity(item, quantity) {
     setCart((current) => updateCartItemQuantity(current, item, quantity));
+  }
+
+  function handleCheckoutSubmit(event) {
+    event.preventDefault();
+    navigate("/checkout");
   }
 
   return (
@@ -79,7 +85,7 @@ export default function Cart() {
             )}
           </header>
 
-          <div className="cart-layout">
+          <form className="cart-layout" onSubmit={handleCheckoutSubmit}>
             <section className="cart-details" aria-label="Delivery information">
               <section className="cart-panel">
                 <div className="cart-panel_heading">
@@ -341,21 +347,16 @@ export default function Cart() {
                   </div>
                 </div>
 
-                <Link
+                <button
+                  type="submit"
                   className={`cart-checkout_button ${cartProducts.length === 0 ? "is-disabled" : ""}`}
-                  to={cartProducts.length > 0 ? "/checkout" : "#"}
-                  aria-disabled={cartProducts.length === 0}
-                  onClick={(event) => {
-                    if (cartProducts.length === 0) {
-                      event.preventDefault();
-                    }
-                  }}
+                  disabled={loading || Boolean(error) || !cartProducts.length}
                 >
                   Proceed to checkout
-                </Link>
+                </button>
               </section>
             </aside>
-          </div>
+          </form>
         </div>
         <BenefitsBar />
       </main>
