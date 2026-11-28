@@ -6,6 +6,7 @@ import Footer from "../components/layout/Footer";
 import BenefitsBar from "../components/home/BenefitsBar";
 import useProducts from "../hooks/useProducts";
 import useCart from "../hooks/useCart";
+import { clearTradeCredit, getTradeCredit } from "../utils/trade";
 import "../styles/cart.css";
 
 const paymentOptions = [
@@ -19,6 +20,8 @@ export default function Checkout() {
   const [cart, setCart] = useCart();
   const [paymentMethod, setPaymentMethod] = useState("card");
   const [orderPlaced, setOrderPlaced] = useState(false);
+  const tradeCredit = getTradeCredit();
+  const tradeCreditAmount = tradeCredit ? tradeCredit.amount : 0;
 
   const cartProducts = useMemo(
     () =>
@@ -42,7 +45,7 @@ export default function Checkout() {
 
   const shippingFee = 0;
   const tax = cartSubtotal * 0.08;
-  const total = cartSubtotal + shippingFee + tax;
+  const total = Math.max(0, cartSubtotal + shippingFee + tax - tradeCreditAmount);
 
   function handlePlaceOrder(event) {
     event.preventDefault();
@@ -53,6 +56,7 @@ export default function Checkout() {
 
     setOrderPlaced(true);
     setCart([]);
+    clearTradeCredit();
   }
 
   if (orderPlaced) {
@@ -211,6 +215,12 @@ export default function Checkout() {
                   <span>Estimated tax</span>
                   <strong>${tax.toFixed(2)}</strong>
                 </div>
+                {tradeCreditAmount > 0 && (
+                  <div>
+                    <span>Trade-in credit</span>
+                    <strong>-${tradeCreditAmount.toFixed(2)}</strong>
+                  </div>
+                )}
                 <div className="cart-payment_total">
                   <span>Total</span>
                   <strong>${total.toFixed(2)}</strong>

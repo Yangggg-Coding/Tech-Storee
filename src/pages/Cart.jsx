@@ -14,6 +14,7 @@ import BenefitsBar from "../components/home/BenefitsBar";
 import useProducts from "../hooks/useProducts";
 import useCart from "../hooks/useCart";
 import { getCartItemKey, updateCartItemQuantity } from "../utils/cart";
+import { getTradeCredit } from "../utils/trade";
 import "../styles/cart.css";
 
 const deliveryOptions = {
@@ -34,6 +35,8 @@ export default function Cart() {
   const [cart, setCart] = useCart();
   const [deliveryOption, setDeliveryOption] = useState("standard");
   const [paymentMethod, setPaymentMethod] = useState("card");
+  const tradeCredit = getTradeCredit();
+  const tradeCreditAmount = tradeCredit ? tradeCredit.amount : 0;
 
   const cartProducts = cart
     .map((item) => ({
@@ -49,7 +52,7 @@ export default function Cart() {
   }, 0);
   const deliveryFee = deliveryOptions[deliveryOption]?.fee ?? 0;
   const tax = cartSubtotal * 0.08;
-  const total = cartSubtotal + deliveryFee + tax;
+  const total = Math.max(0, cartSubtotal + deliveryFee + tax - tradeCreditAmount);
 
   function changeQuantity(item, quantity) {
     setCart((current) => updateCartItemQuantity(current, item, quantity));
@@ -346,6 +349,12 @@ export default function Cart() {
                     <span>Estimated tax</span>
                     <strong>${tax.toFixed(2)}</strong>
                   </div>
+                  {tradeCreditAmount > 0 && (
+                    <div>
+                      <span>Trade-in credit</span>
+                      <strong>-${tradeCreditAmount.toFixed(2)}</strong>
+                    </div>
+                  )}
                   <div className="cart-payment_total">
                     <span>Total</span>
                     <strong>${total.toFixed(2)}</strong>

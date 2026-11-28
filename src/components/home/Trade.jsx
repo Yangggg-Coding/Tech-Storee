@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { RefreshCw, Check } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import useProducts from "../../hooks/useProducts";
+import { clearTradeCredit, saveTradeCredit } from "../../utils/trade";
 
 const conditions = [
   { value: "like-new", label: "Like New (Mint)", multiplier: 1 },
@@ -9,10 +11,12 @@ const conditions = [
 ];
 
 export default function Trade() {
+  const navigate = useNavigate();
   const { products, loading, error } = useProducts();
   const [brand, setBrand] = useState("");
   const [productId, setProductId] = useState("");
   const [condition, setCondition] = useState("");
+  const [applied, setApplied] = useState(false);
 
   const brands = [...new Set(products.map((p) => p.brand))];
   const brandProducts = products.filter((p) => p.brand === brand);
@@ -23,6 +27,23 @@ export default function Trade() {
     selectedDevice && selectedCondition
       ? Math.round(selectedDevice.price * 0.4 * selectedCondition.multiplier)
       : 0;
+
+  function handleApplyCredit() {
+    if (!credit) return;
+
+    saveTradeCredit({
+      amount: credit,
+      device: selectedDevice.name,
+      condition: selectedCondition.label,
+      appliedAt: new Date().toISOString(),
+    });
+    setApplied(true);
+  }
+
+  function clearAppliedEstimate() {
+    if (applied) clearTradeCredit();
+    setApplied(false);
+  }
 
   return (
     <section className="trade">
@@ -49,6 +70,11 @@ export default function Trade() {
       <div className="trade_panel">
         <section className="trade_form">
           <h3 className="trade_form-title">Estimate your trade-in</h3>
+          {applied && (
+            <p className="trade_message trade_message--applied" role="status">
+              Your ${credit.toFixed(2)} credit is ready to use.
+            </p>
+          )}
           {loading && (
             <p className="trade_message" aria-live="polite">
               Loading eligible devices…
@@ -67,6 +93,7 @@ export default function Trade() {
             onChange={(e) => {
               setBrand(e.target.value);
               setProductId("");
+              clearAppliedEstimate();
             }}
           >
             <option value="">Choose a brand</option>
@@ -82,7 +109,10 @@ export default function Trade() {
             id="trade-model"
             value={productId}
             disabled={!brand || loading || Boolean(error)}
-            onChange={(e) => setProductId(e.target.value)}
+            onChange={(e) => {
+              setProductId(e.target.value);
+              clearAppliedEstimate();
+            }}
           >
             <option value="">Choose a model</option>
             {brandProducts.map((p) => (
@@ -96,7 +126,10 @@ export default function Trade() {
           <select
             id="trade-condition"
             value={condition}
-            onChange={(e) => setCondition(e.target.value)}
+            onChange={(e) => {
+              setCondition(e.target.value);
+              clearAppliedEstimate();
+            }}
           >
             <option value="">Choose a condition</option>
             {conditions.map((c) => (
@@ -116,8 +149,9 @@ export default function Trade() {
             className="button button--primary trade_apply"
             type="button"
             disabled={credit === 0}
+            onClick={applied ? () => navigate("/cart") : handleApplyCredit}
           >
-            Apply credit
+            {applied ? "View cart" : "Apply credit"}
           </button>
         </div>
       </div>
