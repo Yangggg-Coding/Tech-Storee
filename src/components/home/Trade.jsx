@@ -16,7 +16,6 @@ export default function Trade() {
   const [brand, setBrand] = useState("");
   const [productId, setProductId] = useState("");
   const [condition, setCondition] = useState("");
-  const [applied, setApplied] = useState(false);
 
   const brands = [...new Set(products.map((p) => p.brand))];
   const brandProducts = products.filter((p) => p.brand === brand);
@@ -34,15 +33,11 @@ export default function Trade() {
     saveTradeCredit({
       amount: credit,
       device: selectedDevice.name,
+      brand: selectedDevice.brand,
       condition: selectedCondition.label,
       appliedAt: new Date().toISOString(),
     });
-    setApplied(true);
-  }
-
-  function clearAppliedEstimate() {
-    if (applied) clearTradeCredit();
-    setApplied(false);
+    navigate("/cart");
   }
 
   return (
@@ -70,11 +65,6 @@ export default function Trade() {
       <div className="trade_panel">
         <section className="trade_form">
           <h3 className="trade_form-title">Estimate your trade-in</h3>
-          {applied && (
-            <p className="trade_message trade_message--applied" role="status">
-              Your ${credit.toFixed(2)} credit is ready to use.
-            </p>
-          )}
           {loading && (
             <p className="trade_message" aria-live="polite">
               Loading eligible devices…
@@ -93,7 +83,7 @@ export default function Trade() {
             onChange={(e) => {
               setBrand(e.target.value);
               setProductId("");
-              clearAppliedEstimate();
+              clearTradeCredit();
             }}
           >
             <option value="">Choose a brand</option>
@@ -111,7 +101,7 @@ export default function Trade() {
             disabled={!brand || loading || Boolean(error)}
             onChange={(e) => {
               setProductId(e.target.value);
-              clearAppliedEstimate();
+              clearTradeCredit();
             }}
           >
             <option value="">Choose a model</option>
@@ -128,7 +118,7 @@ export default function Trade() {
             value={condition}
             onChange={(e) => {
               setCondition(e.target.value);
-              clearAppliedEstimate();
+              clearTradeCredit();
             }}
           >
             <option value="">Choose a condition</option>
@@ -149,9 +139,9 @@ export default function Trade() {
             className="button button--primary trade_apply"
             type="button"
             disabled={credit === 0}
-            onClick={applied ? () => navigate("/cart") : handleApplyCredit}
+            onClick={handleApplyCredit}
           >
-            {applied ? "View cart" : "Apply credit"}
+            Add trade-in to cart
           </button>
         </div>
       </div>

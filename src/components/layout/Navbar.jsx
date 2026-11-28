@@ -1,10 +1,16 @@
+import { useEffect, useState } from "react";
 import { Link, NavLink, useSearchParams } from "react-router-dom";
 import { Heart, ShoppingBag, ArrowUpRight } from "lucide-react";
 import "../../styles/navbar.css";
 import useCart from "../../hooks/useCart";
 import SearchBar from "../shop/SearchBar";
+import {
+  getTradeCredit,
+  TRADE_CREDIT_CHANGE_EVENT,
+} from "../../utils/trade";
 export default function Navbar() {
   const [cart] = useCart();
+  const [tradeCredit, setTradeCredit] = useState(getTradeCredit);
   const departments = [
     { name: "Shop all", to: "/shop" },
     { name: "Computers", to: "/shop?category=computers" },
@@ -14,10 +20,22 @@ export default function Navbar() {
     { name: "Smart home", to: "/shop?category=smart-home" },
     { name: "Accessories", to: "/shop?category=accessories" },
   ];
-  const cartQuantity = cart.reduce((total, item) => total + item.quantity, 0);
+  const cartQuantity =
+    cart.reduce((total, item) => total + item.quantity, 0) +
+    (tradeCredit ? 1 : 0);
 
   const [searchParams] = useSearchParams();
   const q = searchParams.get("q") || "";
+
+  useEffect(() => {
+    function updateTradeCredit() {
+      setTradeCredit(getTradeCredit());
+    }
+
+    window.addEventListener(TRADE_CREDIT_CHANGE_EVENT, updateTradeCredit);
+    return () =>
+      window.removeEventListener(TRADE_CREDIT_CHANGE_EVENT, updateTradeCredit);
+  }, []);
 
   return (
     <header className="navbar">

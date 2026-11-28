@@ -1064,11 +1064,6 @@ img {
   flex: 0 0 auto;
 }
 
-.trade_message--applied {
-  color: #177245;
-  font-weight: 600;
-}
-
 /* Value outlet */
 .value-outlet {
   background: var(--white);

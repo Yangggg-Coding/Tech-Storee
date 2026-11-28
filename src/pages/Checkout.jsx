@@ -200,6 +200,18 @@ export default function Checkout() {
                     </div>
                   ))
                 )}
+                {tradeCredit && (
+                  <div className="checkout-summary_item checkout-summary_trade">
+                    <div>
+                      <strong>Trade-in: {tradeCredit.device}</strong>
+                      <small>
+                        {tradeCredit.condition}
+                        {tradeCredit.brand ? ` · ${tradeCredit.brand}` : ""}
+                      </small>
+                    </div>
+                    <span>-${tradeCreditAmount.toFixed(2)}</span>
+                  </div>
+                )}
               </div>
 
               <div className="cart-payment_totals checkout-summary_totals">

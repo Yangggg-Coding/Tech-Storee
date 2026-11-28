@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   Minus,
   Plus,
+  RefreshCw,
   ShoppingBag,
   Trash2,
 } from "lucide-react";
@@ -14,7 +15,7 @@ import BenefitsBar from "../components/home/BenefitsBar";
 import useProducts from "../hooks/useProducts";
 import useCart from "../hooks/useCart";
 import { getCartItemKey, updateCartItemQuantity } from "../utils/cart";
-import { getTradeCredit } from "../utils/trade";
+import { clearTradeCredit, getTradeCredit } from "../utils/trade";
 import "../styles/cart.css";
 
 const deliveryOptions = {
@@ -35,7 +36,7 @@ export default function Cart() {
   const [cart, setCart] = useCart();
   const [deliveryOption, setDeliveryOption] = useState("standard");
   const [paymentMethod, setPaymentMethod] = useState("card");
-  const tradeCredit = getTradeCredit();
+  const [tradeCredit, setTradeCredit] = useState(getTradeCredit);
   const tradeCreditAmount = tradeCredit ? tradeCredit.amount : 0;
 
   const cartProducts = cart
@@ -46,6 +47,7 @@ export default function Cart() {
     .filter(({ product }) => product);
 
   const cartQuantity = cart.reduce((total, item) => total + item.quantity, 0);
+  const displayedItemCount = cartQuantity + (tradeCredit ? 1 : 0);
   const cartSubtotal = cartProducts.reduce((total, { product, item }) => {
     const price = product.optionPrices?.[item.option] ?? product.price;
     return total + price * item.quantity;
@@ -56,6 +58,11 @@ export default function Cart() {
 
   function changeQuantity(item, quantity) {
     setCart((current) => updateCartItemQuantity(current, item, quantity));
+  }
+
+  function removeTradeIn() {
+    clearTradeCredit();
+    setTradeCredit(null);
   }
 
   function handleCheckoutSubmit(event) {
@@ -84,7 +91,7 @@ export default function Cart() {
             </div>
             {!loading && !error && (
               <span className="cart-count">
-                {cartQuantity} {cartQuantity === 1 ? "item" : "items"}
+                {displayedItemCount} {displayedItemCount === 1 ? "item" : "items"}
               </span>
             )}
           </header>
@@ -188,7 +195,7 @@ export default function Cart() {
                   <h2>Your items</h2>
                 </div>
                 {!loading && !error && (
-                  <span className="cart-order_count">{cartQuantity}</span>
+                  <span className="cart-order_count">{displayedItemCount}</span>
                 )}
               </div>
 
@@ -198,7 +205,7 @@ export default function Cart() {
                 <p className="cart-status" role="alert">
                   We couldn’t load your cart: {error}
                 </p>
-              ) : cartProducts.length === 0 ? (
+              ) : cartProducts.length === 0 && !tradeCredit ? (
                 <section className="cart-empty">
                   <span className="cart-empty_icon" aria-hidden="true">
                     <ShoppingBag size={24} />
@@ -212,6 +219,33 @@ export default function Cart() {
               ) : (
                 <>
                   <div className="cart-items">
+                    {tradeCredit && (
+                      <article className="cart-trade_item">
+                        <span className="cart-trade_icon" aria-hidden="true">
+                          <RefreshCw size={22} />
+                        </span>
+                        <div className="cart-item_details">
+                          <p className="cart-item_brand">
+                            Trade-in device{tradeCredit.brand ? ` · ${tradeCredit.brand}` : ""}
+                          </p>
+                          <h3>{tradeCredit.device}</h3>
+                          <p className="cart-item_category">
+                            Condition: {tradeCredit.condition}
+                          </p>
+                          <strong className="cart-trade_credit">
+                            -${tradeCreditAmount.toFixed(2)} credit
+                          </strong>
+                        </div>
+                        <button
+                          className="cart-item_remove"
+                          type="button"
+                          onClick={removeTradeIn}
+                          aria-label={`Remove ${tradeCredit.device} trade-in`}
+                        >
+                          <Trash2 size={17} />
+                        </button>
+                      </article>
+                    )}
                     {cartProducts.map(({ product, item }) => {
                       const price =
                         product.optionPrices?.[item.option] ?? product.price;
@@ -287,17 +321,21 @@ export default function Cart() {
                       );
                     })}
                   </div>
-                  <div className="cart-subtotal">
-                    <span>Subtotal</span>
-                    <strong>${cartSubtotal.toFixed(2)}</strong>
-                  </div>
-                  <button
-                    className="cart-clear"
-                    type="button"
-                    onClick={() => setCart([])}
-                  >
-                    Clear cart
-                  </button>
+                  {cartProducts.length > 0 && (
+                    <>
+                      <div className="cart-subtotal">
+                        <span>Subtotal</span>
+                        <strong>${cartSubtotal.toFixed(2)}</strong>
+                      </div>
+                      <button
+                        className="cart-clear"
+                        type="button"
+                        onClick={() => setCart([])}
+                      >
+                        Clear cart
+                      </button>
+                    </>
+                  )}
                 </>
               )}
 

@@ -1,4 +1,5 @@
 const TRADE_CREDIT_KEY = "volt-trade-credit";
+export const TRADE_CREDIT_CHANGE_EVENT = "volt-trade-credit-change";
 
 export function getTradeCredit() {
   const saved = window.localStorage.getItem(TRADE_CREDIT_KEY);
@@ -14,8 +15,10 @@ export function getTradeCredit() {
 
 export function saveTradeCredit(credit) {
   window.localStorage.setItem(TRADE_CREDIT_KEY, JSON.stringify(credit));
+  window.dispatchEvent(new Event(TRADE_CREDIT_CHANGE_EVENT));
 }
 
 export function clearTradeCredit() {
   window.localStorage.removeItem(TRADE_CREDIT_KEY);
+  window.dispatchEvent(new Event(TRADE_CREDIT_CHANGE_EVENT));
 }
