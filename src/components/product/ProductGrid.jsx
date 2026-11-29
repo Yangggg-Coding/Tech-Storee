@@ -72,11 +72,9 @@ export default function ProductGrid({ products, query = "" }) {
             <div className="bestsellers_footer">
               <div>
                 <strong>${product.price.toFixed(2)}</strong>
-
-                {/* disscount */}
-                {/*   {product.originalPrice && (
+                {product.originalPrice > product.price && (
                   <del>${product.originalPrice.toFixed(2)}</del>
-                )} */}
+                )}
               </div>
               <button
                 type="button"

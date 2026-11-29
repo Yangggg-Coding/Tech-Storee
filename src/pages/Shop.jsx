@@ -16,8 +16,15 @@ export default function Shop() {
   const sort = searchParams.get("sort") || "featured";
   const category = searchParams.get("category");
   const query = searchParams.get("q") || "";
+  const dealsOnly = searchParams.get("deals") === "true";
 
-  const visible = sortProducts(filterProducts(products, category, query), sort);
+  const matchingProducts = filterProducts(products, category, query).filter(
+    (product) =>
+      !dealsOnly ||
+      (Number.isFinite(product.originalPrice) &&
+        product.originalPrice > product.price),
+  );
+  const visible = sortProducts(matchingProducts, sort);
 
   return (
     <>
@@ -31,7 +38,11 @@ export default function Shop() {
           </p>
         ) : (
           <>
-            <ProductCard />
+            <ProductCard
+              count={visible.length}
+              sort={sort}
+              dealsOnly={dealsOnly}
+            />
             <ProductGrid products={visible} query={query} />
           </>
         )}

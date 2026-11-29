@@ -1,6 +1,6 @@
 import SortSelect from "../shop/SortSelect";
 import { useSearchParams } from "react-router-dom";
-export default function ProductCard({ count, sort }) {
+export default function ProductCard({ count, sort, dealsOnly = false }) {
   const [searchParams, setSearchParams] = useSearchParams();
 
   function handleSort(value) {
@@ -17,13 +17,19 @@ export default function ProductCard({ count, sort }) {
     <section className="shop-page_header">
       <div className="shop-page_heading">
         <div>
-          <p className="bestsellers_eyebrow">All products</p>
-          <h1 className="bestsellers_title">Find your next upgrade</h1>
+          <p className="bestsellers_eyebrow">
+            {dealsOnly ? "Better value" : "All products"}
+          </p>
+          <h1 className="bestsellers_title">
+            {dealsOnly ? "Featured deals" : "Find your next upgrade"}
+          </h1>
           <p className="shop-page_description">
-            Explore the latest tech and find the right fit for you.
+            {dealsOnly
+              ? "Save on selected tech while these offers last."
+              : "Explore the latest tech and find the right fit for you."}
           </p>{" "}
           <div className="shop-page_toolbar">
-            <p className="shop-page_count">
+            <p className="shop-page_count" aria-live="polite">
               Showing {count} {count === 1 ? "product" : "products"}
             </p>
             <SortSelect value={sort} onChange={handleSort} />

@@ -97,6 +97,9 @@ export default function ProductDetail() {
               <strong className="product-detail_price">
                 ${price.toFixed(2)}
               </strong>
+              {product.originalPrice > price && (
+                <del>${product.originalPrice.toFixed(2)}</del>
+              )}
             </div>
 
             <fieldset className="product-detail_choices">
